@@ -2,8 +2,15 @@ package com.homework;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.homework.annotations.CsvExportable;
+import com.homework.annotations.save.Save;
 
-public class Product {
+import java.util.Arrays;
+import java.util.List;
+
+@Save("csv")
+public class Product implements CsvExportable {
+
     private final String barcode;
     private String name;
     private double price;
@@ -127,6 +134,22 @@ public class Product {
         }
 
         return barcode;
+    }
+
+    @Override
+    public List<String> csvHeader() {
+        return Arrays.asList("barcode", "name", "price", "stock", "lowStockThreshold");
+    }
+
+    @Override
+    public List<String> csvRow() {
+        return Arrays.asList(
+                barcode,
+                name,
+                Double.toString(price),
+                Integer.toString(stock),
+                Integer.toString(lowStockThreshold
+        ));
     }
 
 }

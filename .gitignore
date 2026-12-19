@@ -21,3 +21,6 @@ buildNumber.properties
 
 # vscode
 .vscode
+
+# test saves
+save
