@@ -2,15 +2,15 @@ package com.homework.entities;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.homework.annotations.save.CsvExportable;
-import com.homework.annotations.save.Save;
+import com.homework.utiliies.CsvExportable;
+import com.homework.annotations.Save;
 
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 
 @Save("csv")
-public class Product implements CsvExportable {
+public final class Product implements CsvExportable {
 
     private final String barcode;
     private String name;
@@ -86,24 +86,11 @@ public class Product implements CsvExportable {
     // stock operations
 
     public void incrementStock(int quantity) {
-        if  (quantity < 0) {
-            throw new IllegalArgumentException("Quantity cannot be negative");
-        }
-        if (quantity == 0) {
-            System.err.println("[WARNING] Increasing stock with 0");
-            return;
-        }
         this.stock += quantity;
     }
 
     public void decrementStock(int quantity) {
-        if  (quantity < 0) {
-            throw new IllegalArgumentException("Quantity cannot be negative");
-        }
-        if (quantity == 0) {
-            System.err.println("[WARNING] Decreasing stock with 0");
-            return;
-        }
+
         if (this.stock >= quantity) {
             this.stock -= quantity;
         } else  {
@@ -111,8 +98,6 @@ public class Product implements CsvExportable {
                     + quantity + ", available " + stock);
         }
     }
-
-
 
     // private methods
 

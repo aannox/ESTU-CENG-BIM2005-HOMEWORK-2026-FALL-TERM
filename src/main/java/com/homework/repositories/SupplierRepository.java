@@ -3,7 +3,7 @@ package com.homework.repositories;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import com.homework.entities.Supplier;
-import com.homework.annotations.save.Save;
+import com.homework.annotations.Save;
 
 import java.nio.file.Path;
 import java.util.List;

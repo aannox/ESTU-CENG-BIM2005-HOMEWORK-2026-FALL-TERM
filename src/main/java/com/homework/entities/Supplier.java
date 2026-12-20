@@ -2,7 +2,7 @@ package com.homework.entities;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.homework.annotations.save.Save;
+import com.homework.annotations.Save;
 
 import java.util.Objects;
 

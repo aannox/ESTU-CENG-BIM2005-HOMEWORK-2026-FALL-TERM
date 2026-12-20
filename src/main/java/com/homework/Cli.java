@@ -1,7 +1,7 @@
 package com.homework;
 
-import com.homework.annotations.save.CsvExportable;
-import com.homework.annotations.save.CsvUtil;
+import com.homework.utiliies.CsvExportable;
+import com.homework.utiliies.CsvUtil;
 import com.homework.entities.Product;
 import com.homework.entities.Supplier;
 import com.homework.repositories.ProductRepository;

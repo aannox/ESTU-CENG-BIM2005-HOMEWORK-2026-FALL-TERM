@@ -1,8 +1,8 @@
 package com.homework.entities;
 
 import com.homework.enums.MovementType;
-import com.homework.annotations.save.CsvExportable;
-import com.homework.annotations.save.Save;
+import com.homework.utiliies.CsvExportable;
+import com.homework.annotations.Save;
 
 import java.time.LocalDateTime;
 import java.util.Arrays;

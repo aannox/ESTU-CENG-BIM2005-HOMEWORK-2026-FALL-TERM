@@ -5,6 +5,7 @@ import com.homework.repositories.StockMovementRepository;
 import com.homework.repositories.SupplierRepository;
 import com.homework.services.AutoSaveService;
 import com.homework.services.InventoryService;
+import com.homework.services.ReportService;
 
 import java.io.IOException;
 import java.nio.file.Path;
@@ -80,9 +81,10 @@ public class Main {
             var suppliers = new SupplierRepository(app.getMapper(), app.getDataDir());
             var movements = new StockMovementRepository(app.getMapper(), app.getDataDir());
             var inventoryServices = new InventoryService(products, suppliers, movements);
+            var reportService = new ReportService(products, movements);
 
             try (var autoSaver = new AutoSaveService(List.of(products, suppliers, movements), autoSaveSeconds)) {
-                new Cli(inventoryServices, products, suppliers,
+                new Cli(inventoryServices, reportService, products, suppliers,
                         in, out, err).run();
             }
             System.exit(1);

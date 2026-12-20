@@ -1,4 +1,4 @@
-package com.homework.annotations.save;
+package com.homework.annotations;
 
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;

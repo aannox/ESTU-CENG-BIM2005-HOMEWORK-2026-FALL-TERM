@@ -3,7 +3,7 @@ package com.homework.repositories;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.homework.enums.MovementType;
 import com.homework.entities.StockMovement;
-import com.homework.annotations.save.Save;
+import com.homework.annotations.Save;
 
 import java.nio.file.Path;
 import java.time.LocalDateTime;
