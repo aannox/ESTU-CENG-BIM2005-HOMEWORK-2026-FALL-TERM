@@ -32,47 +32,6 @@ public final class Supplier {
         this(id, name, null, null, null);
     }
 
-    // Factory Methods
-    public static Supplier withAddress(int id, String name, String address) {
-        Supplier s = new Supplier(id, name);
-        s.setAddress(address);
-        return s;
-    }
-
-    public static Supplier withPhone(int id, String name, String phone) {
-        Supplier s = new Supplier(id, name);
-        s.setPhone(phone);
-        return s;
-    }
-
-    public static Supplier withEmail(int id, String name, String email) {
-        Supplier s = new Supplier(id, name);
-        s.setEmail(email);
-        return s;
-    }
-
-    public static Supplier withAddressAndPhone(int id, String name, String address, String phone) {
-        Supplier s = new Supplier(id, name);
-        s.setAddress(address);
-        s.setPhone(phone);
-        return s;
-    }
-
-    public static Supplier withAddressAndEmail(int id, String name, String address, String email) {
-        Supplier s = new Supplier(id, name);
-        s.setAddress(address);
-        s.setEmail(email);
-        return s;
-    }
-
-    public static Supplier withPhoneAndEmail(int id, String name, String phone, String email) {
-        Supplier s = new Supplier(id, name);
-        s.setPhone(phone);
-        s.setEmail(email);
-        return s;
-    }
-
-
     // getters and setters
     public int getId() {
         return id;
@@ -113,11 +72,8 @@ public final class Supplier {
 
         if (phone != null) {
             boolean first = true;
-            int digits = 0;
             for (char c : phone.toCharArray()) {
-                if  (Character.isDigit(c)) {
-                    digits++;
-                } else if (!(first && c == '+')) {
+                if (!Character.isDigit(c) && !(first && c == '+')) {
                     throw new IllegalArgumentException("Invalid phone number");
                 }
 

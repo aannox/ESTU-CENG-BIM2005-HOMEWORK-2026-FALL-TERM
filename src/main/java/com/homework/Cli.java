@@ -363,8 +363,8 @@ public final class Cli {
             out.println("No sales yet.");
         } else {
             out.println(title + ":");
-            rows.forEach(r -> out.println(String.format(Locale.ROOT, "%s | %s | sold %d | revenue %.2f",
-                    r.product().getBarcode(), r.product().getName(), r.quantity(), r.revenue())));
+            rows.forEach(r -> out.printf(Locale.ROOT, "%s | %s | sold %d | revenue %.2f%n",
+                    r.product().getBarcode(), r.product().getName(), r.quantity(), r.revenue()));
         }
         exportIfRequested(o, rows);
     }

@@ -25,7 +25,7 @@ public class IndividualSerializationTests {
     // unit test for jackson compatibility of Supplier class
     @Test
     void supplierSerializationTest() throws Exception {
-        Supplier ctorObj = Supplier.withPhone(1, "ABC Ltd", "+905551234567");
+        Supplier ctorObj = new Supplier(1, "ABC Ltd", null ,"+905551234567", null);
 
         Supplier jsonObj = mapper.readValue(mapper.writeValueAsString(ctorObj), Supplier.class);
 

@@ -3,7 +3,6 @@ package com.homework.services;
 import com.homework.enums.MovementType;
 import com.homework.entities.Product;
 import com.homework.entities.StockMovement;
-import com.homework.entities.Supplier;
 import com.homework.repositories.ProductRepository;
 import com.homework.repositories.StockMovementRepository;
 import com.homework.repositories.SupplierRepository;
@@ -11,8 +10,6 @@ import com.homework.repositories.SupplierRepository;
 import java.time.LocalDateTime;
 import java.util.NoSuchElementException;
 import java.util.Objects;
-
-import static com.homework.Main.*;
 
 public class InventoryService {
 
