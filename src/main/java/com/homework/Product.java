@@ -7,6 +7,7 @@ import com.homework.annotations.save.Save;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 
 @Save("csv")
 public class Product implements CsvExportable {
@@ -150,6 +151,23 @@ public class Product implements CsvExportable {
                 Integer.toString(stock),
                 Integer.toString(lowStockThreshold
         ));
+    }
+
+    @Override
+    public String toString() {
+        return barcode + " " + name + " " + price + " " + stock + " " + lowStockThreshold;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof  Product other)) return false;
+        return Objects.equals(barcode, other.barcode);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(barcode);
     }
 
 }

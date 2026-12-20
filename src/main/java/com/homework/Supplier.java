@@ -3,6 +3,8 @@ package com.homework;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
+import java.util.Objects;
+
 public class Supplier {
 
     private int id;
@@ -154,5 +156,22 @@ public class Supplier {
         s = s.trim();
         return s.isEmpty() ? null : s;
     }
+
+    @Override
+    public String toString() {
+        return id + " " + name + " " + address + " " + phone + " " + email;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof Supplier other)) return false;
+        return id == other.id;
+    }
+
+     @Override
+     public int hashCode() {
+        return Objects.hash(id);
+     }
 
 }

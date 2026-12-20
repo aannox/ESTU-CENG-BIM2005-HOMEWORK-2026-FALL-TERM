@@ -1,84 +1,71 @@
 package com.homework.repositories;
 
 import java.io.IOException;
+import java.io.StringWriter;
 import java.io.UncheckedIOException;
 import java.nio.file.*;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
-public abstract class CsvFileRepository<T, ID> implements Repository<T, ID> {
+public abstract class CsvFileRepository<T, ID> extends AbstractFileRepository<T, ID> {
 
     private final Path filePath;
     private final Function<T, List<String>> toRow;
     private final Function<List<String>, T> fromRow;
     private final List<String> header;
-    private final Function<T, ID> idOf;
 
     protected CsvFileRepository(Path filePath,
                                 List<String> header,
                                 Function<T, List<String>> toRow,
                                 Function<List<String>, T> fromRow,
                                 Function<T, ID> idOf) {
+        super(idOf);
         this.filePath = filePath;
         this.header = header;
         this.toRow = toRow;
         this.fromRow = fromRow;
-        this.idOf = idOf;
     }
 
-    @Override
-    public synchronized void save(T t) {
-        ID id = idOf.apply(t);
-        List<T> all = getAll();
-
-        boolean exists = all.stream().anyMatch(x -> idOf.apply(x).equals(id));
-
-        List<T> updated = exists
-                ? all.stream().map(x -> idOf.apply(x).equals(id) ? t : x).toList()
-                : Stream.concat(all.stream(), Stream.of(t)).toList();
-
-        write(updated);
-    }
 
     @Override
-    public synchronized Optional<T> getById(ID id) {
-        return getAll().stream()
-                .filter(x -> idOf.apply(x).equals(id))
-                .findFirst();
-    }
-
-    @Override
-    public synchronized List<T> getAll() {
+    protected synchronized List<T> readAll() {
         if (Files.notExists(filePath)) {
             return List.of();
         }
-        try {
-            return parse(Files.readString(filePath)).stream()
-                    .skip(1)
-                    .filter(r -> !(r.size() == 1 && r.getFirst().isEmpty()))
-                    .map(fromRow)
-                    .toList();
+
+        String data;
+
+        try (var reader = Files.newBufferedReader(filePath);
+             var out = new StringWriter()) {
+            reader.transferTo(out);
+            data = out.toString();
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
+
+        return parse(data).stream()
+                .skip(1)
+                .filter(r -> !(r.size() == 1 && r.getFirst().isEmpty()))
+                .map(fromRow)
+                .toList();
     }
 
-    // Write
-
-    private void write(List<T> items) {
-        String content = Stream.concat(Stream.of(header), items.stream().map(toRow))
-                .map(CsvFileRepository::toLine)
-                .collect(Collectors.joining("\r\n", "", "\r\n"));
+    @Override
+    protected void writeAll(Collection<T> items) {
         try {
             Path dir = filePath.toAbsolutePath().getParent();
             Files.createDirectories(dir);
             Path temp = Files.createTempFile(dir, "save-", ".tmp");
             try {
-                Files.writeString(temp, content);
+                try (var writer = Files.newBufferedWriter(temp)) {
+                    writer.write(toLine(header));
+                    writer.newLine();
+                    for (T item : items) {
+                        writer.write(toLine(toRow.apply(item)));
+                        writer.newLine();
+                    }
+                }
                 Files.move(temp, filePath, StandardCopyOption.ATOMIC_MOVE);
             } catch (IOException | RuntimeException e) {
                 Files.deleteIfExists(temp);
@@ -89,6 +76,7 @@ public abstract class CsvFileRepository<T, ID> implements Repository<T, ID> {
         }
     }
 
+    // Write helpers
     private static String toLine(List<String> cells) {
         return cells.stream().map(CsvFileRepository::escape).collect(Collectors.joining(","));
     }
@@ -101,8 +89,8 @@ public abstract class CsvFileRepository<T, ID> implements Repository<T, ID> {
         return s;
     }
 
-    // Read
 
+    // Read helpers
     private static List<List<String>> parse(String text) {
         List<List<String>> rows = new ArrayList<>();
         List<String> row = new ArrayList<>();

@@ -3,7 +3,9 @@ package com.homework;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import com.homework.repositories.ProductRepository;
 
+import java.nio.file.Path;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -17,6 +19,9 @@ public class Main {
             .registerModule(new JavaTimeModule()) // for LocalDateTime
             .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS) // for serialization readability
             .enable(SerializationFeature.INDENT_OUTPUT); // for serialization readability
+
+    public static ProductRepository productRepository = new ProductRepository(mapper, Path.of("save/products"));
+
 
     public static int createUniqueMovementID() {
         return counter.incrementAndGet();

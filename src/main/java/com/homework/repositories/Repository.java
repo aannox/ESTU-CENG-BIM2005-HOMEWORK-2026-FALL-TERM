@@ -14,4 +14,12 @@ public interface Repository<T, ID> {
     Optional<T> getById(ID id);
 
     List<T> getAll();
+
+    void add(T t);
+
+    void update(T t);
+
+    void flush();
+
+    void remove(ID id);
 }

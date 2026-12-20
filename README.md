@@ -5,3 +5,7 @@ Homework project for group members:
 - Arda ŞAHİN 10078650434
 
 **Topic is Inventory and Stock**
+
+## Notes:
+- CsvFileRepository uses bufferedWriter and bufferedReader and streams for serialization
+- JsonFileRepository uses Jackson library
