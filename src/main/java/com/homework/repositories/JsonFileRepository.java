@@ -58,9 +58,6 @@ public abstract class JsonFileRepository<T, ID> extends AbstractFileRepository<T
     }
 
 
-
-
-
     private boolean isEmpty() {
         try {
             return Files.size(filePath) == 0;

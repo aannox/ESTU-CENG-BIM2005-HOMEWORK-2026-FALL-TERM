@@ -2,9 +2,11 @@ package com.homework.entities;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.homework.annotations.save.Save;
 
 import java.util.Objects;
 
+@Save("json")
 public final class Supplier {
 
     private int id;

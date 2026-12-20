@@ -17,7 +17,7 @@ public class AutoSaveService implements AutoCloseable {
                 return thread;
             });
 
-    public AutoSaveService(List<? extends Repository<?, ?>> repositories, long period ) {
+    public AutoSaveService(List<? extends Repository<?, ?>> repositories, long period) {
         this.repositories = repositories;
         scheduler.scheduleAtFixedRate(this::flushAll, period, period, TimeUnit.SECONDS);
     }
