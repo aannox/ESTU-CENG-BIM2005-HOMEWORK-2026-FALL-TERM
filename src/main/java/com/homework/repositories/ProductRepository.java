@@ -1,24 +1,24 @@
 package com.homework.repositories;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.homework.Product;
+import com.homework.entities.Product;
 import com.homework.annotations.save.Save;
 
 import java.nio.file.Path;
 import java.util.*;
-import java.util.concurrent.ConcurrentHashMap;
 
-public class ProductRepository implements Repository<Product, String> {
+public final class ProductRepository implements Repository<Product, String> {
 
     private final Repository<Product, String> repository;
-    private final Map<String, Product> productMap = new ConcurrentHashMap<>();
 
-    public ProductRepository(ObjectMapper mapper, Path savePath)  {
+    public ProductRepository(ObjectMapper mapper, Path dataDir)  {
         Save save = Product.class.getAnnotation(Save.class);
 
         if (save == null) {
             throw new RuntimeException("Save annotation is null");
         }
+
+        var savePath = dataDir.resolve("StockMovements." + save.value());
 
         if (Objects.equals(save.value(),"json")) {
             repository = new JsonFileRepository<>(
@@ -43,9 +43,6 @@ public class ProductRepository implements Repository<Product, String> {
     public Optional<Product> getByBarcode(String barcode) {
         return repository.getById(barcode);
     }
-
-
-
 
     @Override
     public List<Product> getAll() {

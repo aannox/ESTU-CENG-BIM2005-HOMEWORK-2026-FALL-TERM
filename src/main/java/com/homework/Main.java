@@ -1,34 +1,36 @@
 package com.homework;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.homework.repositories.ProductRepository;
+import com.homework.repositories.StockMovementRepository;
+import com.homework.repositories.SupplierRepository;
 
+import java.io.IOException;
 import java.nio.file.Path;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicInteger;
+
 
 public class Main {
-    public static Map<Integer, StockMovement> movements = new ConcurrentHashMap<>();
+    public static ProductRepository products;
+    public static SupplierRepository suppliers;
+    public static StockMovementRepository movements;
 
-    public static final AtomicInteger counter = new AtomicInteger(0);
+    static void main(String[] args) {
+        Application app;
+        try {
+            app = new Application(Path.of("save"));   // --data-dir ile değişecek
+        } catch (IOException e) {
+            System.err.println("Cannot use data directory: " + e.getMessage());
+            System.exit(1);
+            return;
+        }
 
-    public static ObjectMapper mapper = new ObjectMapper()
-            .registerModule(new JavaTimeModule()) // for LocalDateTime
-            .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS) // for serialization readability
-            .enable(SerializationFeature.INDENT_OUTPUT); // for serialization readability
-
-    public static ProductRepository productRepository = new ProductRepository(mapper, Path.of("save/products"));
-
-
-    public static int createUniqueMovementID() {
-        return counter.incrementAndGet();
-    }
-
-
-    static void main() throws Exception {
-
+        try {
+            products = new ProductRepository(app.getMapper(), app.getDataDir());
+            suppliers = new SupplierRepository(app.getMapper(), app.getDataDir());
+            movements = new StockMovementRepository(app.getMapper(), app.getDataDir());
+            // AutoSaver + komut döngüsü
+        } catch (RuntimeException e) {
+            System.err.println("Startup failed: " + e.getMessage());
+            System.exit(1);
+        }
     }
 }

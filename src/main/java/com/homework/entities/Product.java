@@ -1,8 +1,8 @@
-package com.homework;
+package com.homework.entities;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.homework.annotations.CsvExportable;
+import com.homework.annotations.save.CsvExportable;
 import com.homework.annotations.save.Save;
 
 import java.util.Arrays;
@@ -85,7 +85,7 @@ public class Product implements CsvExportable {
 
     // stock operations
 
-    void incrementStock(int quantity) {
+    public void incrementStock(int quantity) {
         if  (quantity < 0) {
             throw new IllegalArgumentException("Quantity cannot be negative");
         }
@@ -96,7 +96,7 @@ public class Product implements CsvExportable {
         this.stock += quantity;
     }
 
-    void decrementStock(int quantity) {
+    public void decrementStock(int quantity) {
         if  (quantity < 0) {
             throw new IllegalArgumentException("Quantity cannot be negative");
         }

@@ -1,7 +1,10 @@
 package com.homework;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.homework.entities.Product;
 import com.homework.repositories.ProductRepository;
+import com.homework.repositories.Repository;
+import com.homework.services.AutoSaveService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -9,12 +12,13 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.BooleanSupplier;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-public class AutoSaverTest {
+public final class AutoSaverTest {
     @TempDir
     private Path tempDir;
 
@@ -32,7 +36,7 @@ public class AutoSaverTest {
         Path file = tempDir.resolve("products");
         ProductRepository repo = new ProductRepository(new ObjectMapper(), file);
 
-        try (AutoSaver saver = new AutoSaver(List.of(repo), Duration.ofSeconds(60).toSeconds())) {
+        try (AutoSaveService saver = new AutoSaveService(List.of(repo), Duration.ofSeconds(60).toSeconds())) {
             repo.add(new Product("12345678", "Pencil", 12.5, 10, 3));
             assertTrue(Files.notExists(file));
         }
@@ -46,7 +50,7 @@ public class AutoSaverTest {
         ProductRepository repo = new ProductRepository(new ObjectMapper(), file);
         repo.add(new Product("12345678", "Pencil", 12.5, 10, 3));
 
-        try (AutoSaver saver = new AutoSaver(List.of(repo), Duration.ofSeconds(1).toSeconds())) {
+        try (AutoSaveService saver = new AutoSaveService(List.of(repo), Duration.ofSeconds(1).toSeconds())) {
             assertTrue(waitUntil(() -> Files.exists(file), 3000));
         }
     }
@@ -54,7 +58,7 @@ public class AutoSaverTest {
     @Test
     void close_twice_doesNotThrow() {
         ProductRepository repo = new ProductRepository(new ObjectMapper(), tempDir.resolve("products"));
-        AutoSaver saver = new AutoSaver(List.of(repo), Duration.ofSeconds(60).toSeconds());
+        AutoSaveService saver = new AutoSaveService(List.of(repo), Duration.ofSeconds(60).toSeconds());
 
         saver.close();
 
@@ -64,18 +68,24 @@ public class AutoSaverTest {
     @Test
     void failingFlush_doesNotStopOthersOrFutureRuns() throws Exception {
         AtomicInteger calls = new AtomicInteger();
-        ProductRepository failing = new ProductRepository(new ObjectMapper(), tempDir.resolve("a")) {
-            @Override
-            public void flush() {
+        Repository<Product, String> failing = new Repository<>() {
+            @Override public void flush() {
                 calls.incrementAndGet();
                 throw new RuntimeException("boom");
             }
+            @Override public void save(Product p) { throw new UnsupportedOperationException(); }
+            @Override public void add(Product p) { throw new UnsupportedOperationException(); }
+            @Override public void update(Product p) { throw new UnsupportedOperationException(); }
+            @Override public void remove(String id) { throw new UnsupportedOperationException(); }
+            @Override public Optional<Product> getById(String id) { throw new UnsupportedOperationException(); }
+            @Override public List<Product> getAll() { throw new UnsupportedOperationException(); }
         };
+
         Path goodFile = tempDir.resolve("b");
         ProductRepository good = new ProductRepository(new ObjectMapper(), goodFile);
         good.add(new Product("12345678", "Pencil", 12.5, 10, 3));
 
-        try (AutoSaver saver = new AutoSaver(List.of(failing, good), Duration.ofSeconds(1).toSeconds())) {
+        try (AutoSaveService saver = new AutoSaveService(List.of(failing, good), Duration.ofSeconds(1).toSeconds())) {
             assertTrue(waitUntil(() -> calls.get() >= 2, 3000));
         }
 

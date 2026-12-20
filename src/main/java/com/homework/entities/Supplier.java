@@ -1,11 +1,11 @@
-package com.homework;
+package com.homework.entities;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.util.Objects;
 
-public class Supplier {
+public final class Supplier {
 
     private int id;
     private String name;
@@ -156,6 +156,9 @@ public class Supplier {
         s = s.trim();
         return s.isEmpty() ? null : s;
     }
+
+
+    // Inherited methods
 
     @Override
     public String toString() {

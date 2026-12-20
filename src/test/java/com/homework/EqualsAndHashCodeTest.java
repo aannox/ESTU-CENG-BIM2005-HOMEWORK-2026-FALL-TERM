@@ -1,5 +1,9 @@
 package com.homework;
 
+import com.homework.entities.Product;
+import com.homework.entities.StockMovement;
+import com.homework.entities.Supplier;
+import com.homework.enums.MovementType;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDateTime;
@@ -39,15 +43,15 @@ public class EqualsAndHashCodeTest {
         Supplier acme = new Supplier(1, "Acme");
         LocalDateTime day = LocalDateTime.of(2026, 12, 20, 10, 30);
 
-        StockMovement a = new StockMovement(1, pencil, acme, MovementType.IN, 5, day);
-        StockMovement same = new StockMovement(1, pencil, acme, MovementType.IN, 5, day);
+        StockMovement a = new StockMovement(1, pencil.getBarcode(), acme.getId(), MovementType.IN, 5, day);
+        StockMovement same = new StockMovement(1, pencil.getBarcode(), acme.getId(), MovementType.IN, 5, day);
 
         assertEquals(a, same);
         assertEquals(a.hashCode(), same.hashCode());
 
-        assertNotEquals(a, new StockMovement(2, pencil, acme, MovementType.IN, 5, day));
-        assertNotEquals(a, new StockMovement(1, pencil, acme, MovementType.IN, 6, day));
-        assertNotEquals(a, new StockMovement(1, pencil, acme, MovementType.IN, 5, day.plusDays(1)));
-        assertNotEquals(a, new StockMovement(1, pencil, null, MovementType.OUT, 5, day));
+        assertNotEquals(a, new StockMovement(2, pencil.getBarcode(), acme.getId(), MovementType.IN, 5, day));
+        assertNotEquals(a, new StockMovement(1, pencil.getBarcode(), acme.getId(), MovementType.IN, 6, day));
+        assertNotEquals(a, new StockMovement(1, pencil.getBarcode(), acme.getId(), MovementType.IN, 5, day.plusDays(1)));
+        assertNotEquals(a, new StockMovement(1, pencil.getBarcode(), null, MovementType.OUT, 5, day));
     }
 }

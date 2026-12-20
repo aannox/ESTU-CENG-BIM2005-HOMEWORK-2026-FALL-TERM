@@ -1,4 +1,4 @@
-package com.homework;
+package com.homework.services;
 
 import com.homework.repositories.Repository;
 
@@ -7,7 +7,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 
-public class AutoSaver implements AutoCloseable {
+public class AutoSaveService implements AutoCloseable {
 
     private final List<? extends Repository<?, ?>> repositories;
     private final ScheduledExecutorService scheduler =  Executors.newSingleThreadScheduledExecutor(
@@ -17,7 +17,7 @@ public class AutoSaver implements AutoCloseable {
                 return thread;
             });
 
-    public AutoSaver(List<? extends Repository<?, ?>> repositories, long period ) {
+    public AutoSaveService(List<? extends Repository<?, ?>> repositories, long period ) {
         this.repositories = repositories;
         scheduler.scheduleAtFixedRate(this::flushAll, period, period, TimeUnit.SECONDS);
     }
