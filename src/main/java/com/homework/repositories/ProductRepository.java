@@ -18,7 +18,7 @@ public final class ProductRepository implements Repository<Product, String> {
             throw new RuntimeException("Save annotation is null");
         }
 
-        var savePath = dataDir.resolve("StockMovements." + save.value());
+        var savePath = dataDir.resolve("Products." + save.value());
 
         if (Objects.equals(save.value(),"json")) {
             repository = new JsonFileRepository<>(

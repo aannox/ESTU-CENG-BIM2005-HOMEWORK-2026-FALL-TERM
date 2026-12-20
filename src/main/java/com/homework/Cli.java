@@ -1,13 +1,17 @@
 package com.homework;
 
+import com.homework.annotations.save.CsvExportable;
+import com.homework.annotations.save.CsvUtil;
 import com.homework.entities.Product;
 import com.homework.entities.Supplier;
 import com.homework.repositories.ProductRepository;
 import com.homework.repositories.SupplierRepository;
 import com.homework.services.InventoryService;
+import com.homework.services.ReportService;
 import com.homework.services.StockResult;
 
 import java.io.*;
+import java.nio.file.Path;
 import java.util.*;
 
 public final class Cli {
@@ -32,11 +36,15 @@ public final class Cli {
               supplier remove --id <id>
               stock in --barcode <b> --supplier <id> --qty <n>
               stock out --barcode <b> --qty <n>
+              report low-stock
+              report best-selling [--limit <n>] [--csv <file>]
+              report top-revenue [--limit <n>] [--csv <file>]
               help
               exit
             """;
 
     private final InventoryService service;
+    private final ReportService reports;
     private final ProductRepository products;
     private final SupplierRepository suppliers;
     private final BufferedReader in;
@@ -44,9 +52,11 @@ public final class Cli {
     private final PrintStream err;
     private final Map<String, Handler> handlers = new LinkedHashMap<>();
 
-    public Cli(InventoryService service, ProductRepository products, SupplierRepository suppliers,
+    public Cli(InventoryService service, ReportService reports,
+               ProductRepository products, SupplierRepository suppliers,
                InputStream in, PrintStream out, PrintStream err) {
         this.service = service;
+        this.reports = reports;
         this.products = products;
         this.suppliers = suppliers;
         this.in = new BufferedReader(new InputStreamReader(in));
@@ -67,6 +77,9 @@ public final class Cli {
         handlers.put("stock in", this::stockIn);
         handlers.put("stock out", this::stockOut);
         handlers.put("help", o -> out.print(HELP));
+        handlers.put("report low-stock", this::lowStockReport);
+        handlers.put("report best-selling", o -> salesReport("Best-selling products", reports.bestSelling(limit(o)), o));
+        handlers.put("report top-revenue", o -> salesReport("Top revenue products", reports.topRevenue(limit(o)), o));
     }
 
     public void run() {
@@ -329,5 +342,37 @@ public final class Cli {
         } catch (NumberFormatException e) {
             throw new IllegalArgumentException("--" + key + " must be a number, got: " + v);
         }
+    }
+
+    // Reports
+
+    private void lowStockReport(Map<String, String> o) {
+        List<Product> low = reports.lowStock();
+        printProducts(low);
+        exportIfRequested(o, low);
+    }
+
+    private int limit(Map<String, String> o) {
+        int n = optInt(o, "limit", 10);
+        if (n <= 0) throw new IllegalArgumentException("--limit must be positive");
+        return n;
+    }
+
+    private void salesReport(String title, List<ReportService.SalesRow> rows, Map<String, String> o) {
+        if (rows.isEmpty()) {
+            out.println("No sales yet.");
+        } else {
+            out.println(title + ":");
+            rows.forEach(r -> out.println(String.format(Locale.ROOT, "%s | %s | sold %d | revenue %.2f",
+                    r.product().getBarcode(), r.product().getName(), r.quantity(), r.revenue())));
+        }
+        exportIfRequested(o, rows);
+    }
+
+    private void exportIfRequested(Map<String, String> o, List<? extends CsvExportable> rows) {
+        if (!o.containsKey("csv")) return;
+        Path file = Path.of(require(o, "csv"));
+        CsvUtil.write(file, rows);
+        out.println("Exported to " + file);
     }
 }

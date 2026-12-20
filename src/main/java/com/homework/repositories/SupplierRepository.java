@@ -22,7 +22,7 @@ public final class SupplierRepository implements Repository<Supplier, Integer> {
             throw new RuntimeException("Save annotation is null");
         }
 
-        var savePath = dataDir.resolve("StockMovements." + save.value());
+        var savePath = dataDir.resolve("Suppliers." + save.value());
 
         if (Objects.equals(save.value(), "json")) {
             repository = new JsonFileRepository<>(

@@ -1,12 +1,14 @@
 package com.homework.repositories;
 
+import com.homework.annotations.save.CsvUtil;
+
 import java.io.IOException;
 import java.io.StringWriter;
 import java.io.UncheckedIOException;
 import java.nio.file.*;
 import java.util.*;
 import java.util.function.Function;
-import java.util.stream.Collectors;
+
 
 public abstract class CsvFileRepository<T, ID> extends AbstractFileRepository<T, ID> {
 
@@ -59,10 +61,10 @@ public abstract class CsvFileRepository<T, ID> extends AbstractFileRepository<T,
             Path temp = Files.createTempFile(dir, "save-", ".tmp");
             try {
                 try (var writer = Files.newBufferedWriter(temp)) {
-                    writer.write(toLine(header));
+                    writer.write(CsvUtil.toLine(header));
                     writer.newLine();
                     for (T item : items) {
-                        writer.write(toLine(toRow.apply(item)));
+                        writer.write(CsvUtil.toLine(toRow.apply(item)));
                         writer.newLine();
                     }
                 }
@@ -74,19 +76,6 @@ public abstract class CsvFileRepository<T, ID> extends AbstractFileRepository<T,
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
-    }
-
-    // Write helpers
-    private static String toLine(List<String> cells) {
-        return cells.stream().map(CsvFileRepository::escape).collect(Collectors.joining(","));
-    }
-
-    private static String escape(String s) {
-        if (s == null) return "";
-        if (s.contains(",") || s.contains("\"") || s.contains("\n") || s.contains("\r")) {
-            return '"' + s.replace("\"", "\"\"") + '"';
-        }
-        return s;
     }
 
 
